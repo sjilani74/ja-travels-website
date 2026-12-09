@@ -36,7 +36,103 @@ grid.addEventListener('click',e=>{const tile=e.target.closest('a[data-destinatio
 document.querySelectorAll('[data-prefill]').forEach(a=>a.addEventListener('click',()=>{document.querySelector('[name=travelType]').value='Umrah / Hajj';document.querySelector('[name=destination]').value='Makkah & Madinah, Saudi Arabia'}));
 const toggle=document.querySelector('.menu-toggle'),nav=document.querySelector('#navlinks');toggle.addEventListener('click',()=>{const open=nav.classList.toggle('open');toggle.setAttribute('aria-expanded',String(open))});nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');toggle.setAttribute('aria-expanded','false')}));
 document.querySelector('#year').textContent=new Date().getFullYear();
-const form=document.querySelector('#travelForm');form.addEventListener('submit',e=>{e.preventDefault();if(!form.reportValidity())return;const f=new FormData(form);const start=f.get('departureDate'),end=f.get('returnDate');const status=document.querySelector('#formStatus');if(start&&end&&end<start){status.textContent='Return date must be on or after departure date.';return;}if(f.get('travelType')==='Pakistan car rental' && f.get('rentalStart') && f.get('rentalEnd') && f.get('rentalEnd')<f.get('rentalStart')){status.textContent='Rental end date must be on or after rental start date.';return;}status.textContent='';const fields=[['Name','fullName'],['Email','email'],['Phone','phone'],['Travel type','travelType'],['From','departure'],['Destination','destination'],['Departure date','departureDate'],['Return date','returnDate'],['Adults','adults'],['Children','children'],['Pickup city (Pakistan)','rentalCity'],['Pickup location','pickupLocation'],['Rental start','rentalStart'],['Rental end','rentalEnd'],['Vehicle / driver preferences','rentalPreferences'],['Additional details','notes']];const msg='Hello JA Travels Inc.! I would like a travel quote.\n\n'+fields.map(([label,key])=>`${label}: ${f.get(key)||'Not specified'}`).join('\n');const url='https://wa.me/17739544448?text='+encodeURIComponent(msg);const win=window.open(url,'_blank','noopener,noreferrer');if(!win)window.location.href=url;status.textContent='WhatsApp should open with your inquiry. Please press Send in WhatsApp to submit it.';});
+
+const form = document.querySelector('#travelForm');
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  if (!form.reportValidity()) return;
+
+  const f = new FormData(form);
+  const start = f.get('departureDate');
+  const end = f.get('returnDate');
+  const status = document.querySelector('#formStatus');
+
+  if (start && end && end < start) {
+    status.textContent = 'Return date must be on or after departure date.';
+    return;
+  }
+
+  if (
+    f.get('travelType') === 'Pakistan car rental' &&
+    f.get('rentalStart') &&
+    f.get('rentalEnd') &&
+    f.get('rentalEnd') < f.get('rentalStart')
+  ) {
+    status.textContent =
+      'Rental end date must be on or after rental start date.';
+    return;
+  }
+
+  const fields = [
+    ['Name', 'fullName'],
+    ['Email', 'email'],
+    ['Phone', 'phone'],
+    ['Travel type', 'travelType'],
+    ['From', 'departure'],
+    ['Destination', 'destination'],
+    ['Departure date', 'departureDate'],
+    ['Return date', 'returnDate'],
+    ['Adults', 'adults'],
+    ['Children', 'children'],
+    ['Pickup city (Pakistan)', 'rentalCity'],
+    ['Pickup location', 'pickupLocation'],
+    ['Rental start', 'rentalStart'],
+    ['Rental end', 'rentalEnd'],
+    ['Vehicle / driver preferences', 'rentalPreferences'],
+    ['Additional details', 'notes']
+  ];
+
+  const submission = new FormData();
+  submission.append('_subject', 'New Travel Inquiry - JA Travels Inc.');
+  submission.append('_captcha', 'true');
+  submission.append('_template', 'table');
+
+  fields.forEach(([label, key]) => {
+    submission.append(label, f.get(key) || 'Not specified');
+  });
+
+  const customerEmail = f.get('email');
+  if (customerEmail) {
+    submission.append('email', customerEmail);
+  }
+
+  const submitButton = form.querySelector('[type="submit"]');
+
+  try {
+    status.textContent = 'Sending your inquiry...';
+    if (submitButton) submitButton.disabled = true;
+
+    const response = await fetch(
+      'https://formsubmit.co/ajax/contact@jatravelinc.com',
+      {
+        method: 'POST',
+        body: submission,
+        headers: { Accept: 'application/json' }
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || result.success === false ||
+        result.success === 'false') {
+      throw new Error('Submission failed');
+    }
+
+    status.textContent =
+      'Thank you! Your inquiry has been submitted. Our team will contact you soon.';
+
+    form.reset();
+
+  } catch (error) {
+    status.textContent =
+      'We could not send your inquiry. Please try again or email contact@jatravelinc.com.';
+  } finally {
+    if (submitButton) submitButton.disabled = false;
+  }
+});
+
 
 // Show the floating back-to-top button once the visitor scrolls down.
 const backToTop=document.getElementById('backToTop');

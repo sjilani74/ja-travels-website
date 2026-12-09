@@ -85,7 +85,7 @@ form.addEventListener('submit', async (e) => {
   ];
 
   const submission = new FormData();
-  submission.append('_subject', 'New Travel Inquiry - JA Travels Inc.');
+  submission.append('_subject', 'New Travel Inquiry - JA Travel Inc.');
   submission.append('_captcha', 'true');
   submission.append('_template', 'table');
 
@@ -156,3 +156,10 @@ updateRentalFields();
 
 // Floating WhatsApp office chooser
 (()=>{const launch=document.getElementById('waLaunch'),panel=document.getElementById('waPanel'),close=document.getElementById('waClose');if(!launch||!panel||!close)return;const setOpen=open=>{panel.hidden=!open;launch.setAttribute('aria-expanded',String(open));if(open)close.focus();else launch.focus()};launch.addEventListener('click',()=>setOpen(panel.hidden));close.addEventListener('click',()=>setOpen(false));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)setOpen(false)});document.addEventListener('click',e=>{if(!panel.hidden&&!document.getElementById('waFloat').contains(e.target)){panel.hidden=true;launch.setAttribute('aria-expanded','false')}})})();
+// Header contrast on scroll; preserve the existing mobile navigation behavior.
+const siteHeader = document.getElementById('siteHeader');
+if (siteHeader) {
+  const updateHeaderAppearance = () => siteHeader.classList.toggle('scrolled', window.scrollY > 45);
+  window.addEventListener('scroll', updateHeaderAppearance, { passive: true });
+  updateHeaderAppearance();
+}

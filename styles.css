@@ -162,3 +162,80 @@ section[id]{scroll-margin-top:92px}
 /* Lower the visible plane slightly by adjusting the image framing, without replacing artwork. */
 .landmark-hero .landmark-banner{object-position:center 36%!important}
 @media(max-width:680px){.landmark-hero .landmark-banner{object-position:center 35%!important}}
+
+/* JA Travel Inc. premium transparent header / immersive hero */
+html{scroll-padding-top:92px}
+.site-header,.site-header:not(.scrolled){position:fixed!important;top:0;left:0;right:0;z-index:900;background:linear-gradient(180deg,rgba(5,27,54,.91),rgba(5,27,54,.55))!important;box-shadow:none!important;transition:background .25s ease,box-shadow .25s ease}
+.site-header.scrolled{background:#092745!important;box-shadow:0 8px 26px rgba(3,20,39,.24)!important}
+.site-header::after{display:none!important}
+.header-inner{min-height:86px!important}
+.header-logo{background:rgba(255,255,255,.96);padding:4px 10px;border-radius:9px;display:inline-flex;align-items:center}
+.header-logo img{height:64px!important;max-width:185px!important}
+.site-nav{background:transparent!important;border:0!important}
+.site-nav a{color:#fff!important;text-shadow:0 1px 3px #001a32aa}
+.site-nav a:hover,.site-nav a:focus-visible{color:#f4d38d!important}
+.site-nav .header-quote{background:linear-gradient(120deg,#ffe08a,#e4ad38)!important;color:#082b49!important;text-shadow:none;border-radius:999px;padding:13px 20px}
+.menu-toggle{border-color:#fff!important;background:#092745aa!important}.menu-toggle span{background:#fff!important}
+.landmark-hero{position:relative;min-height:clamp(580px,66vw,740px)!important;background:#073b69!important;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.landmark-hero .landmark-banner{position:absolute;inset:0;width:100%;height:100%!important;object-fit:cover!important;object-position:center center!important}
+.landmark-hero::before{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(0,24,51,.49) 0%,rgba(2,34,66,.50) 44%,rgba(0,20,41,.45) 100%)}
+.landmark-hero .hero-brand-logo{display:none!important}
+.landmark-hero .hero-message{position:relative;z-index:2;text-align:center;color:#fff;padding:150px 20px 90px;max-width:920px}
+.hero-eyebrow{font-size:12px;font-weight:800;letter-spacing:.19em;color:#ffe09a;margin:0 0 20px}
+.hero-message h1{font-size:clamp(42px,6.3vw,88px);line-height:1.06;letter-spacing:-.04em;margin:0;font-weight:800;text-shadow:0 4px 28px #00213f90}
+.hero-message h1 span{color:#ffe2a0}
+.hero-description{font-size:clamp(15px,1.5vw,19px);line-height:1.65;max-width:690px;margin:22px auto 28px;color:#fff;text-shadow:0 2px 10px #00172e}
+.landmark-hero .hero-live-actions{display:flex!important;justify-content:center;gap:14px;flex-wrap:wrap;position:static!important;background:transparent!important;padding:0!important}
+.landmark-hero .hero-live-actions .btn{display:inline-flex;align-items:center;justify-content:center;min-width:190px;border-radius:999px;padding:15px 23px;font-weight:750}
+.landmark-hero .btn-outline{background:rgba(5,35,66,.28)!important;color:#fff!important;border:2px solid rgba(255,255,255,.9)!important;backdrop-filter:blur(6px)}
+.landmark-hero .btn-outline:hover{background:rgba(255,255,255,.19)!important}
+@media(max-width:900px){.site-nav{background:#092745!important;border:1px solid #ffffff20!important;box-shadow:0 16px 28px #001b3480!important}.site-nav a{color:#fff!important}.header-inner{min-height:76px!important}}
+@media(max-width:680px){.header-logo img{height:49px!important;max-width:150px!important}.landmark-hero{min-height:620px!important}.landmark-hero .hero-message{padding:128px 15px 65px}.hero-message h1{font-size:clamp(40px,10vw,58px)}.hero-description{font-size:15px}.landmark-hero .hero-live-actions{flex-direction:column;align-items:center}.landmark-hero .hero-live-actions .btn{width:min(100%,310px)!important}.landmark-hero .landmark-banner{object-position:50% center!important}}
+@media(prefers-reduced-motion:reduce){.site-header{transition:none!important}}
+
+/* Compact overlay navigation: preserves existing header and original hero image. */
+html{scroll-padding-top:76px}
+.header-inner{min-height:68px!important}
+.header-logo{padding:3px 8px;border-radius:7px}
+.header-logo img{height:47px!important;max-width:145px!important}
+.site-header,.site-header:not(.scrolled){background:linear-gradient(180deg,rgba(4,25,49,.90) 0%,rgba(4,25,49,.55) 100%)!important}
+.site-header.scrolled{background:rgba(7,36,65,.97)!important}
+.site-nav a{font-size:14px}
+.site-nav .header-quote{padding:10px 17px}
+.landmark-hero{min-height:clamp(410px,40vw,530px)!important}
+.landmark-hero::before{background:linear-gradient(180deg,rgba(0,20,43,.58) 0%,rgba(0,23,46,.34) 55%,rgba(0,24,45,.46) 100%)}
+.landmark-hero .hero-message{padding:103px 20px 46px;max-width:800px}
+.hero-eyebrow{margin-bottom:10px}
+.hero-message h1{font-size:clamp(36px,4.5vw,64px)}
+.hero-description{margin:14px auto 21px;font-size:clamp(15px,1.4vw,18px)}
+.landmark-hero .hero-live-actions .btn{padding:12px 20px;min-width:175px}
+@media(max-width:900px){.header-inner{min-height:66px!important}.site-nav{background:#092745!important}}
+@media(max-width:680px){html{scroll-padding-top:70px}.header-inner{min-height:62px!important}.header-logo img{height:43px!important;max-width:135px!important}.landmark-hero{min-height:490px!important}.landmark-hero .hero-message{padding:95px 18px 35px}.hero-message h1{font-size:clamp(35px,9vw,50px)}.landmark-hero .hero-live-actions{gap:10px}.landmark-hero .hero-live-actions .btn{padding:11px 18px}}
+
+/* Premium highlights bar and prominent experience badge — December 2026 */
+.hero-experience{display:inline-flex;align-items:center;justify-content:center;gap:13px;margin:0 auto 23px;padding:9px 19px;border:1px solid rgba(255,224,154,.58);border-radius:16px;background:rgba(5,29,56,.72);box-shadow:0 8px 28px rgba(0,18,40,.24);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.experience-icon{display:grid;place-items:center;width:39px;height:39px;border:1px solid rgba(244,205,117,.62);border-radius:50%;color:#f5c86d;font-size:25px;line-height:1}
+.experience-copy{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left}
+.experience-copy strong{color:#ffdc8c;font-family:Inter,sans-serif;font-size:clamp(20px,2.3vw,29px);font-weight:800;line-height:1.15}
+.experience-copy span{color:#fff;font-size:clamp(10px,1vw,12px);font-weight:650;letter-spacing:.03em}
+.intro-strip{position:relative;background:linear-gradient(110deg,#071e36 0%,#103c63 52%,#071e36 100%);color:#fff;border-top:2px solid rgba(229,184,97,.65);box-shadow:0 10px 24px rgba(4,27,49,.13)}
+.intro-strip .strip-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding:21px 0 13px}
+.intro-strip .travel-highlight{display:flex;align-items:center;flex-direction:column;gap:5px;padding:7px 16px 12px;border-right:1px solid rgba(229,184,97,.28);text-align:center;transition:background .25s ease,transform .25s ease}
+.intro-strip .travel-highlight:first-child{padding-left:16px}
+.intro-strip .travel-highlight:last-child{border-right:0}
+.highlight-icon{display:grid;place-items:center;width:43px;height:43px;margin-bottom:3px;border-radius:13px;background:rgba(235,190,105,.11);border:1px solid rgba(235,190,105,.28);color:#f0c778;font-size:26px;line-height:1}
+.intro-strip .travel-highlight strong{font-size:clamp(16px,1.7vw,21px);line-height:1.25;color:#fff}
+.intro-strip .travel-highlight span:not(.highlight-icon){font-size:clamp(11px,1.1vw,13px);line-height:1.4;color:#d9e6f0}
+.strip-tagline{margin:0;padding:0 0 15px;text-align:center;color:#f2ca81;font-size:11px;font-weight:750;letter-spacing:.16em;text-transform:uppercase}
+@media(hover:hover){.intro-strip .travel-highlight:hover{background:rgba(255,255,255,.055);transform:translateY(-2px)}}
+@media(max-width:680px){.hero-experience{margin-bottom:18px;padding:8px 13px}.experience-icon{width:34px;height:34px}.intro-strip .strip-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding:15px 0 10px}.intro-strip .travel-highlight{padding:7px 6px 10px;border-right:1px solid rgba(229,184,97,.28);border-bottom:0;gap:5px}.intro-strip .travel-highlight:first-child{padding-left:6px}.highlight-icon{width:35px;height:35px;font-size:21px}.intro-strip .travel-highlight strong{font-size:13px}.intro-strip .travel-highlight span:not(.highlight-icon){font-size:10px}.strip-tagline{font-size:10px;letter-spacing:.1em;padding-bottom:13px}}
+@media(max-width:360px){.intro-strip .travel-highlight strong{font-size:12px}.intro-strip .travel-highlight span:not(.highlight-icon){font-size:9px}}
+@media(prefers-reduced-motion:reduce){.intro-strip .travel-highlight{transition:none}}
+
+/* Premium, accessible travel highlight icon refresh — inline SVG, no external library */
+.intro-strip .highlight-icon{width:62px;height:62px;margin:0 auto 10px;background:transparent;border:0;border-radius:0;color:#edc674;display:grid;place-items:center;}
+.intro-strip .highlight-icon svg{display:block;width:49px;height:49px;stroke:currentColor;flex:none;}
+.intro-strip .travel-highlight{transition:background-color .2s ease,transform .2s ease;}
+@media(max-width:680px){.intro-strip .highlight-icon{width:46px;height:46px;margin-bottom:5px}.intro-strip .highlight-icon svg{width:39px;height:39px}}
+@media(max-width:380px){.intro-strip .highlight-icon{width:40px;height:40px}.intro-strip .highlight-icon svg{width:34px;height:34px}}
+@media(prefers-reduced-motion:reduce){.intro-strip .travel-highlight{transition:none!important}}

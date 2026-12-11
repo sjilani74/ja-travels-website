@@ -148,3 +148,30 @@ main[tabindex="-1"]:focus{outline:none}
 
 /* Story and contact photos */
 .about-layout>img,.contact-layout>img{border-radius:18px;box-shadow:0 18px 42px rgba(11,29,49,.18)}
+
+
+/* Chicago-area office address and compact map */
+.contact-address{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:center;margin-top:24px;padding:16px;border:1px solid var(--line);border-radius:12px;background:#f7f9fb;box-shadow:0 10px 25px rgba(11,29,49,.08)}
+.contact-address .section-no{font-size:11px}
+.contact-address h3{margin:5px 0 4px;color:var(--pine);font:500 23px/1.2 var(--serif)}
+.contact-address address{color:#526579;font-size:14px;font-style:normal;line-height:1.5}
+.map-directions{display:inline-flex;align-items:center;gap:8px;margin-top:10px;color:var(--pine);font-size:13px;font-weight:700;text-decoration:none}
+.map-directions:hover{text-decoration:underline}
+.contact-map iframe{display:block;width:100%;height:175px;border:0;border-radius:8px}
+@media(max-width:680px){.contact-address{grid-template-columns:1fr}.contact-map iframe{height:190px}}
+
+
+/* Refined Chicago-area map card */
+.contact-address{grid-template-columns:minmax(150px,.72fr) minmax(0,1.28fr);gap:24px;padding:22px;border-color:#d9e1ea;border-radius:16px;background:linear-gradient(135deg,#f3f6fa 0%,#fff 75%);box-shadow:0 14px 34px rgba(11,29,49,.12)}
+.contact-address h3{margin:8px 0 10px;font-size:27px}
+.contact-address address{font-size:15px;line-height:1.7}
+.map-directions{min-height:42px;margin-top:16px;padding:9px 14px;border-radius:7px;background:var(--pine);color:#fff;transition:background .2s ease,transform .2s ease}
+.map-directions:hover{background:var(--pine2);text-decoration:none;transform:translateY(-1px)}
+.contact-map{overflow:hidden;border:1px solid #d6e0ea;border-radius:12px;background:#e9eff5;box-shadow:0 8px 22px rgba(11,29,49,.12)}
+.contact-map iframe{height:245px;border-radius:0}
+@media(max-width:680px){.contact-address{grid-template-columns:1fr;gap:18px;padding:18px}.contact-map iframe{height:220px}}
+
+
+/* Footer office address */
+.footer-top a.footer-location{max-width:230px;color:#dbe5f0;line-height:1.45}.footer-bottom .footer-address-link{color:inherit;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:680px){.footer-bottom>span:last-child{flex-wrap:wrap}}

@@ -1,0 +1,26 @@
+# JA Travel Inc.
+
+> Personal travel planning from an independent travel agency serving clients from Chicago, Illinois, USA and Karachi, Pakistan. More than 40 years of travel industry experience.
+
+## Services
+- International flight inquiries for destinations worldwide.
+- Umrah and Hajj travel inquiries.
+- Hotel inquiries in Pakistan only.
+- Car rental with driver in Pakistan only.
+- The website form submits an inquiry; it does not purchase a ticket or confirm a reservation.
+
+## Contact
+- Email: contact@jatravelinc.com
+- Chicago, USA: +1 773-954-4448
+- Karachi, Pakistan: +92 333 2245659
+- Website: https://www.jatravelinc.com/
+
+## Key pages
+- [Home](https://www.jatravelinc.com/)
+- [Services](https://www.jatravelinc.com/services.html)
+- [Destinations](https://www.jatravelinc.com/destinations.html)
+- [About JA Travel Inc.](https://www.jatravelinc.com/about.html)
+- [Contact](https://www.jatravelinc.com/contact.html)
+- [Request a travel quote](https://www.jatravelinc.com/quote.html)
+- [Privacy notice](https://www.jatravelinc.com/privacy.html)
+- [Website terms](https://www.jatravelinc.com/terms.html)

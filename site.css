@@ -144,3 +144,7 @@ main[tabindex="-1"]:focus{outline:none}
 
 /* Keep the consent required note together when the label wraps. */
 .required-note{white-space:nowrap;font-size:.9em;color:#526579}
+
+
+/* Story and contact photos */
+.about-layout>img,.contact-layout>img{border-radius:18px;box-shadow:0 18px 42px rgba(11,29,49,.18)}

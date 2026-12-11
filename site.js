@@ -209,7 +209,7 @@
       syncHotel();
     } catch (_) {
       status.setAttribute('role', 'alert');
-      status.textContent = 'The form could not send right now. Please email contact@jatravelinc.com or call one of our offices.';
+      status.textContent = 'The form could not send right now. If this is the first submission, check contact@jatravelinc.com for a FormSubmit activation email and approve it. You can also email us directly or call one of our offices.';
       status.focus();
     } finally {
       button.disabled = false;

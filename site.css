@@ -141,3 +141,6 @@ main[tabindex="-1"]:focus{outline:none}
 .review-email a{color:#1768a5;font-weight:700}
 .review-form [aria-invalid="true"]{border-color:#b42318!important;box-shadow:0 0 0 2px rgba(180,35,24,.14)}
 @media(max-width:680px){.feedback-intro{align-items:flex-start;flex-direction:column}.review-form{padding:17px}.review-grid{grid-template-columns:1fr}.review-comment,.review-consent,.review-confirm{grid-column:auto}.review-form button{width:100%}}
+
+/* Keep the consent required note together when the label wraps. */
+.required-note{white-space:nowrap;font-size:.9em;color:#526579}

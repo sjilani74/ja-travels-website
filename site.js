@@ -73,7 +73,7 @@
     const note = document.querySelector('#quick-note');
     let activeService = 'flight';
     const config = {
-      flight: { from: 'From', to: 'To', fromHint: 'e.g., Chicago (ORD)', toHint: 'e.g., Karachi (KHI)', dateFrom: 'Departure date', dateTo: 'Return date', people: 'Travellers', note: 'A travel consultant replies personally—usually by phone or WhatsApp.', showTo: true },
+      flight: { from: 'From', to: 'To', fromHint: 'e.g., Chicago (ORD)', toHint: 'e.g., Karachi, Pakistan', dateFrom: 'Departure date', dateTo: 'Return date', people: 'Travellers', note: 'A travel consultant replies personally—usually by phone or WhatsApp.', showTo: true },
       hotel: { from: 'Hotel city in Pakistan', to: 'To', fromHint: 'e.g., Karachi, Lahore, Islamabad', toHint: '', dateFrom: 'Check-in', dateTo: 'Check-out', people: 'Guests', note: 'Hotel inquiries are available for Pakistan only.', showTo: false },
       umrah: { from: 'Departing from', to: 'Destination', fromHint: 'e.g., Chicago (ORD)', toHint: 'e.g., Makkah and Madinah', dateFrom: 'Departure date', dateTo: 'Return date', people: 'Travellers', note: 'Share your preferred dates for an Umrah or Hajj travel inquiry.', showTo: true },
       car: { from: 'Pickup city in Pakistan', to: 'Route / destination', fromHint: 'e.g., Lahore', toHint: 'e.g., Islamabad', dateFrom: 'Travel date', dateTo: 'Return date', people: 'Passengers', note: 'Car rental with a driver is available in Pakistan only.', showTo: true }
@@ -92,20 +92,34 @@
         const selected = tab.dataset.quickService === service;
         tab.setAttribute('aria-pressed', String(selected));
       });
-      document.querySelector('#quick-from-label').textContent = item.from;
-      document.querySelector('#quick-to-label').textContent = item.to;
+      document.querySelector('#quick-from-label').textContent = `${item.from} *`;
+      document.querySelector('#quick-to-label').textContent = `${item.to}${service === 'flight' ? ' (city, country)' : ''} *`;
       from.placeholder = item.fromHint;
       to.placeholder = item.toHint;
       toWrap.hidden = !item.showTo;
-      document.querySelector('#quick-date-from-label').textContent = item.dateFrom;
-      document.querySelector('#quick-date-to-label').textContent = item.dateTo;
-      document.querySelector('#quick-travellers-label').textContent = item.people;
+      to.required = item.showTo;
+      to.pattern = service === 'flight' ? "[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ .'’-]*,\\s*[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ .'’-]*" : '';
+      to.title = service === 'flight' ? 'Enter a destination city and country, such as Karachi, Pakistan.' : '';
+      validateDestination();
+      document.querySelector('#quick-date-from-label').textContent = `${item.dateFrom} *`;
+      document.querySelector('#quick-date-to-label').textContent = `${item.dateTo} *`;
+      document.querySelector('#quick-travellers-label').textContent = `${item.people} *`;
       note.textContent = item.note;
       fields.classList.toggle('compact-layout', !item.showTo);
     }
     tabs.forEach(tab => tab.addEventListener('click', () => selectService(tab.dataset.quickService, tab.dataset.quickService !== activeService)));
     dateFrom.addEventListener('change', () => { dateTo.min = dateFrom.value || today; if (dateTo.value && dateFrom.value && dateTo.value < dateFrom.value) dateTo.value = dateFrom.value; });
     dateTo.addEventListener('change', () => { if (dateFrom.value && dateTo.value && dateTo.value < dateFrom.value) dateTo.value = dateFrom.value; });
+    const destinationFormat = /^[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ .'’-]*,\s*[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ .'’-]*$/;
+    function validateDestination() {
+      if (activeService === 'flight' && to.value.trim() && !destinationFormat.test(to.value.trim())) {
+        to.setCustomValidity('Enter the destination as City, Country, for example Karachi, Pakistan.');
+      } else {
+        to.setCustomValidity('');
+      }
+    }
+    to.addEventListener('input', validateDestination);
+    to.addEventListener('change', validateDestination);
     const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
     dateFrom.min = today;
     dateTo.min = today;

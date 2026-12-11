@@ -35,15 +35,16 @@
       <button type="button" aria-pressed="false" data-quick-service="umrah">Umrah &amp; Hajj</button>
       <button type="button" aria-pressed="false" data-quick-service="car">Car &amp; driver</button>
     </div>
-    <form class="quick-form" id="quick-form">
+    <form class="quick-form" id="quick-form" aria-describedby="quick-required-note quick-note">
       <div class="quick-fields">
-        <label id="quick-from-wrap"><span id="quick-from-label">From</span><input id="quick-from" type="text" placeholder="e.g., Chicago (ORD)" autocomplete="address-level2"></label>
-        <label id="quick-to-wrap"><span id="quick-to-label">To</span><input id="quick-to" type="text" placeholder="e.g., Karachi (KHI)" autocomplete="country-name"></label>
-        <label><span id="quick-date-from-label">Departure date</span><input id="quick-date-from" type="date"></label>
-        <label><span id="quick-date-to-label">Return date</span><input id="quick-date-to" type="date"></label>
-        <label><span id="quick-travellers-label">Travellers</span><select id="quick-travellers"><option value="1">1 traveller</option><option value="2">2 travellers</option><option value="3">3 travellers</option><option value="4">4 travellers</option><option value="5">5+ travellers</option></select></label>
+        <label id="quick-from-wrap"><span id="quick-from-label">From</span><input id="quick-from" type="text" placeholder="e.g., Chicago (ORD)" autocomplete="address-level2" required></label>
+        <label id="quick-to-wrap"><span id="quick-to-label">To</span><input id="quick-to" type="text" placeholder="e.g., Karachi, Pakistan" autocomplete="off" list="quick-destination-options" title="For flights, enter a city and country, such as Karachi, Pakistan." pattern="[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ .'’-]*,\s*[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ .'’-]*" required><datalist id="quick-destination-options"><option value="Karachi, Pakistan"><option value="Lahore, Pakistan"><option value="Islamabad, Pakistan"><option value="Peshawar, Pakistan"><option value="Mumbai, India"><option value="Delhi, India"><option value="Bengaluru, India"><option value="Chennai, India"><option value="London, United Kingdom"><option value="Frankfurt, Germany"><option value="Madrid, Spain"><option value="Zurich, Switzerland"><option value="Istanbul, Türkiye"><option value="Dubai, United Arab Emirates"><option value="Makkah, Saudi Arabia"><option value="Madinah, Saudi Arabia"><option value="Sydney, Australia"><option value="Melbourne, Australia"><option value="Toronto, Canada"><option value="Paris, France"><option value="Tokyo, Japan"></datalist></label>
+        <label><span id="quick-date-from-label">Departure date</span><input id="quick-date-from" type="date" required></label>
+        <label><span id="quick-date-to-label">Return date</span><input id="quick-date-to" type="date" required></label>
+        <label><span id="quick-travellers-label">Travellers</span><select id="quick-travellers" required><option value="1">1 traveller</option><option value="2">2 travellers</option><option value="3">3 travellers</option><option value="4">4 travellers</option><option value="5">5+ travellers</option></select></label>
         <button class="button button-dark quick-submit" type="submit">Get my quote <b>↗</b></button>
       </div>
+      <p class="quick-note" id="quick-required-note">Fields marked * are required.</p>
       <p class="quick-note" id="quick-note">A travel consultant replies personally—usually by phone or WhatsApp.</p>
     </form>
   </section>

@@ -5,43 +5,46 @@
     menu.addEventListener('click', () => {
       const open = nav.classList.toggle('open');
       menu.setAttribute('aria-expanded', String(open));
+      menu.setAttribute('aria-label', open ? 'Close main navigation' : 'Open main navigation');
     });
     nav.addEventListener('click', event => {
       if (event.target.closest('a')) {
         nav.classList.remove('open');
         menu.setAttribute('aria-expanded', 'false');
+        menu.setAttribute('aria-label', 'Open main navigation');
       }
     });
     document.addEventListener('keydown', event => {
-      if (event.key === 'Escape') {
+      if (event.key === 'Escape' && nav.classList.contains('open')) {
         nav.classList.remove('open');
         menu.setAttribute('aria-expanded', 'false');
+        menu.setAttribute('aria-label', 'Open main navigation');
+        menu.focus();
       }
     });
   }
 
   document.querySelectorAll('[data-year]').forEach(el => { el.textContent = new Date().getFullYear(); });
-  const counters = document.querySelectorAll('[data-count]');
-  const finishCount = el => { el.textContent = el.dataset.count; };
-  const animateCount = el => {
-    const target = Number(el.dataset.count);
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { finishCount(el); return; }
-    const start = performance.now();
-    const duration = 1100;
-    const tick = now => {
-      const progress = Math.min((now - start) / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      el.textContent = String(Math.round(target * eased));
-      if (progress < 1) requestAnimationFrame(tick); else finishCount(el);
-    };
-    requestAnimationFrame(tick);
-  };
-  if ('IntersectionObserver' in window) {
-    const counterObserver = new IntersectionObserver(entries => entries.forEach(entry => {
-      if (entry.isIntersecting) { animateCount(entry.target); counterObserver.unobserve(entry.target); }
-    }), { threshold: 0.5 });
-    counters.forEach(el => counterObserver.observe(el));
-  } else counters.forEach(animateCount);
+
+  const experienceCounter = document.querySelector('[data-counter="40"]');
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (experienceCounter && !prefersReducedMotion.matches && 'IntersectionObserver' in window) {
+    const counterObserver = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      counterObserver.disconnect();
+      const duration = 1400;
+      const startedAt = performance.now();
+      experienceCounter.textContent = '0';
+      const step = now => {
+        const progress = Math.min((now - startedAt) / duration, 1);
+        const value = Math.floor(progress * 40);
+        experienceCounter.textContent = progress === 1 ? '40+' : String(value);
+        if (progress < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }, { threshold: 0.6 });
+    counterObserver.observe(experienceCounter);
+  }
   document.querySelectorAll('.airline-track').forEach(track => {
     const set = track.querySelector('.airline-set');
     if (!set) return;
@@ -122,6 +125,27 @@
 
   const form = document.querySelector('#quote-form');
   if (!form) return;
+  const status = form.querySelector('.form-status');
+  form.addEventListener('invalid', event => {
+    event.target.setAttribute('aria-invalid', 'true');
+    status.setAttribute('role', 'alert');
+    const label = event.target.labels?.[0]?.innerText?.trim() || event.target.name || 'required field';
+    status.textContent = `Please complete or correct the highlighted field: ${label}`;
+  }, true);
+  form.addEventListener('input', event => {
+    if (event.target.matches('input, select, textarea') && event.target.checkValidity()) {
+      event.target.removeAttribute('aria-invalid');
+      status.textContent = '';
+      status.setAttribute('role', 'status');
+    }
+  });
+  form.addEventListener('change', event => {
+    if (event.target.matches('input, select, textarea') && event.target.checkValidity()) {
+      event.target.removeAttribute('aria-invalid');
+      status.textContent = '';
+      status.setAttribute('role', 'status');
+    }
+  });
   const service = document.querySelector('#service-type');
   const hotelWrap = document.querySelector('#hotel-city-wrap');
   const hotelCity = document.querySelector('#hotel-city');
@@ -164,13 +188,13 @@
   form.addEventListener('submit', async event => {
     event.preventDefault();
     const button = form.querySelector('button[type="submit"]');
-    const status = form.querySelector('.form-status');
     const payload = Object.fromEntries(new FormData(form).entries());
     payload._subject = `New JA Travel Inc. inquiry — ${payload.service || 'Website'}`;
     payload._template = 'table';
     payload._replyto = payload.email || '';
     button.disabled = true;
     button.innerHTML = 'Sending…';
+    status.setAttribute('role', 'status');
     status.textContent = '';
     try {
       const response = await fetch('https://formsubmit.co/ajax/contact@jatravelinc.com', {
@@ -178,14 +202,68 @@
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok || String(result.success) === 'false') throw new Error('Unable to send');
+      status.setAttribute('role', 'status');
       status.textContent = 'Thanks. Your inquiry has been sent, and our team will follow up.';
+      status.focus();
       form.reset();
       syncHotel();
     } catch (_) {
+      status.setAttribute('role', 'alert');
       status.textContent = 'The form could not send right now. Please email contact@jatravelinc.com or call one of our offices.';
+      status.focus();
     } finally {
       button.disabled = false;
       button.innerHTML = 'Send my inquiry <b>↗</b>';
+    }
+  });
+})();
+
+(() => {
+  const form = document.querySelector('#review-form');
+  if (!form) return;
+  const status = document.querySelector('#review-form-status');
+  form.addEventListener('invalid', event => {
+    event.target.setAttribute('aria-invalid', 'true');
+    status.setAttribute('role', 'alert');
+    status.textContent = 'Please complete the required review fields.';
+  }, true);
+  form.addEventListener('input', event => {
+    if (event.target.checkValidity()) event.target.removeAttribute('aria-invalid');
+  });
+  form.addEventListener('change', event => {
+    if (event.target.checkValidity()) event.target.removeAttribute('aria-invalid');
+  });
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const button = form.querySelector('button[type="submit"]');
+    const payload = Object.fromEntries(new FormData(form).entries());
+    payload.publish_permission = form.elements.publish_permission.checked
+      ? 'Permission granted for possible publication; display name is included only if provided.'
+      : 'Private feedback only — no publication permission.';
+    payload._subject = 'New JA Travel Inc. website review';
+    payload._template = 'table';
+    button.disabled = true;
+    button.innerHTML = 'Sending…';
+    status.setAttribute('role', 'status');
+    status.textContent = '';
+    try {
+      const response = await fetch('https://formsubmit.co/ajax/contact@jatravelinc.com', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || String(result.success) === 'false') throw new Error('Unable to send');
+      status.textContent = 'Thank you. Your review has been sent to our team. It will not appear on the website automatically.';
+      status.focus();
+      form.reset();
+    } catch (_) {
+      status.setAttribute('role', 'alert');
+      status.textContent = 'We could not send your review right now. Please email contact@jatravelinc.com.';
+      status.focus();
+    } finally {
+      button.disabled = false;
+      button.innerHTML = 'Send my review <b aria-hidden="true">↗</b>';
     }
   });
 })();

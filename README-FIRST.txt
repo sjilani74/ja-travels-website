@@ -12,8 +12,8 @@ Upload the contents of this folder to the root of your GitHub Pages repository. 
 
 BEFORE PUBLISHING
 - The quote form uses FormSubmit at contact@jatravelinc.com. FormSubmit may require email confirmation on first use.
-- Review the sample Privacy and Terms pages with your preferred legal adviser.
-- All travel photographs in this package are newly generated for this redesign; the JA Travel Inc. logo is retained as the brand mark. Airline logo images load from Wikimedia Commons and require an internet connection.
+- Review privacy.html and terms.html with a qualified adviser against JA Travel Inc.’s actual fees, payment processes, supplier relationships, and privacy practices before publishing.
+- Travel photographs in this package are newly generated for this redesign, including the homepage airport hero. The official JA Travel Inc. logo is used throughout the site. Airline logo images load from Wikimedia Commons and require an internet connection.
 - Hotels and car rental with driver are described for Pakistan only.
 - The website is a static inquiry site and does not issue tickets or confirm reservations.
 
@@ -27,3 +27,11 @@ SEO & AI DISCOVERY
 - sitemap.xml lists all public pages; llms.txt summarizes the agency, services and canonical page URLs for AI-assisted discovery.
 - JSON-LD identifies the organization, website and page relationships using only business details shown on the site.
 - Search engine indexing and ChatGPT Search inclusion depend on the live domain being publicly accessible and are not guaranteed by these files alone.
+
+ACCESSIBILITY
+- Skip-to-content links, labeled navigation, keyboard-operable controls, visible focus styles, semantic headings and form labels are included.
+- The airline logos pause when the ticker is hovered or keyboard-focused, display statically on mobile, and respect reduced-motion preferences.
+- The homepage 40+ years statistic counts up to 40 when it enters view; reduced-motion users and assistive technology receive the static value.
+- Form errors and send status are announced to assistive technology; controls have larger mobile touch targets.
+- These improvements support accessibility but do not certify legal ADA/WCAG compliance; review with assistive technology and an accessibility specialist.
+

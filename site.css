@@ -201,3 +201,42 @@ main[tabindex="-1"]:focus{outline:none}
 .footer-social-icon svg{width:17px;height:17px;fill:currentColor}
 .footer-follow a.footer-social-icon:focus-visible{outline:3px solid #e5be55;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.footer-follow a.footer-social-icon{transition:none}}
+.published-reviews {
+  margin-bottom: 22px;
+}
+
+.published-review {
+  padding: 22px 24px;
+  border: 1px solid #dfe5ec;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.published-review-stars {
+  margin: 0;
+  color: #d5a928;
+  font-size: 20px;
+  letter-spacing: 0.12em;
+}
+
+.published-review blockquote {
+  margin: 10px 0 16px;
+  color: #34485e;
+}
+
+.published-review blockquote p {
+  margin: 0;
+}
+
+.published-review-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  color: #667687;
+  font-size: 13px;
+}
+
+.published-review-meta strong {
+  color: #0b2b4a;
+}

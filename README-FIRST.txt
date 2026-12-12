@@ -34,4 +34,6 @@ ACCESSIBILITY
 - The homepage 40+ years statistic counts up to 40 when it enters view; reduced-motion users and assistive technology receive the static value.
 - Form errors and send status are announced to assistive technology; controls have larger mobile touch targets.
 - These improvements support accessibility but do not certify legal ADA/WCAG compliance; review with assistive technology and an accessibility specialist.
-
+GLOBAL CITY SUGGESTIONS
+The form can search GeoNames for U.S. departure cities/states and worldwide destination cities.
+To enable live results, create a GeoNames account, enable web services for that account, then enter your username in location-config.js. Do not enter your password. The website uses this username for public place lookups. GeoNames attribution is already included beneath the form. Without a username, the built-in suggestions continue to work.

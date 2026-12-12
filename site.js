@@ -71,6 +71,86 @@
     const dateFrom = document.querySelector('#quick-date-from');
     const dateTo = document.querySelector('#quick-date-to');
     const note = document.querySelector('#quick-note');
+    function setupAutocomplete(input, datalist) {
+      if (!input || !datalist) return;
+      const label = input.closest('label');
+      const options = [...datalist.options].map(option => option.value).filter(Boolean);
+      const list = document.createElement('div');
+      list.className = 'autocomplete-options';
+      list.id = `${input.id}-suggestions`;
+      list.setAttribute('role', 'listbox');
+      list.hidden = true;
+      label.classList.add('has-suggestions');
+      input.removeAttribute('list');
+      input.setAttribute('role', 'combobox');
+      input.setAttribute('aria-autocomplete', 'list');
+      input.setAttribute('aria-haspopup', 'listbox');
+      input.setAttribute('aria-controls', list.id);
+      input.setAttribute('aria-expanded', 'false');
+      input.setAttribute('autocomplete', 'off');
+      label.appendChild(list);
+      let matches = [];
+      let activeIndex = -1;
+
+      function close() {
+        list.hidden = true;
+        input.setAttribute('aria-expanded', 'false');
+        input.removeAttribute('aria-activedescendant');
+        activeIndex = -1;
+      }
+      function setActive(index) {
+        const items = [...list.querySelectorAll('[role="option"]')];
+        if (!items.length) return;
+        activeIndex = (index + items.length) % items.length;
+        items.forEach((item, i) => {
+          item.setAttribute('aria-selected', String(i === activeIndex));
+          if (i === activeIndex) item.scrollIntoView({ block: 'nearest' });
+        });
+        input.setAttribute('aria-activedescendant', items[activeIndex].id);
+      }
+      function render() {
+        const query = input.value.trim().toLocaleLowerCase();
+        matches = options.filter(value => !query || value.toLocaleLowerCase().includes(query)).slice(0, 8);
+        list.replaceChildren();
+        matches.forEach((value, index) => {
+          const option = document.createElement('div');
+          option.className = 'autocomplete-option';
+          option.id = `${list.id}-option-${index}`;
+          option.setAttribute('role', 'option');
+          option.setAttribute('aria-selected', 'false');
+          option.textContent = value;
+          option.addEventListener('pointerdown', event => event.preventDefault());
+          option.addEventListener('click', () => {
+            input.value = value;
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+            close();
+          });
+          list.appendChild(option);
+        });
+        list.hidden = matches.length === 0;
+        input.setAttribute('aria-expanded', String(matches.length > 0));
+        input.removeAttribute('aria-activedescendant');
+        activeIndex = -1;
+      }
+      input.addEventListener('focus', render);
+      input.addEventListener('input', render);
+      input.addEventListener('keydown', event => {
+        if (event.key === 'ArrowDown' && !list.hidden) { event.preventDefault(); setActive(activeIndex + 1); }
+        else if (event.key === 'ArrowUp' && !list.hidden) { event.preventDefault(); setActive(activeIndex < 0 ? matches.length - 1 : activeIndex - 1); }
+        else if (event.key === 'Enter' && !list.hidden && activeIndex >= 0) {
+          event.preventDefault();
+          const value = matches[activeIndex];
+          input.value = value;
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+          input.dispatchEvent(new Event('change', { bubbles: true }));
+          close();
+        } else if (event.key === 'Escape' && !list.hidden) { event.preventDefault(); close(); }
+      });
+      input.addEventListener('blur', () => setTimeout(close, 120));
+    }
+    setupAutocomplete(from, document.querySelector('#quick-origin-options'));
+    setupAutocomplete(to, document.querySelector('#quick-destination-options'));
     let activeService = 'flight';
     const config = {
       flight: { from: 'From', to: 'To', fromHint: 'e.g., Chicago (ORD)', toHint: 'e.g., Karachi, Pakistan', dateFrom: 'Departure date', dateTo: 'Return date', people: 'Travellers', note: 'A travel consultant replies personally—usually by phone or WhatsApp.', showTo: true },

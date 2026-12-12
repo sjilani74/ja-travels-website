@@ -170,6 +170,7 @@
           const params = new URLSearchParams({
             name_startsWith: query,
             featureClass: 'P',
+            cities: 'cities1000',
             maxRows: '8',
             orderby: 'population',
             lang: 'en',

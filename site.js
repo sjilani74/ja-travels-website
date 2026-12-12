@@ -149,8 +149,11 @@
       });
       input.addEventListener('blur', () => setTimeout(close, 120));
     }
-    setupAutocomplete(from, document.querySelector('#quick-origin-options'));
-    setupAutocomplete(to, document.querySelector('#quick-destination-options'));
+    const useMobileAutocomplete = window.matchMedia('(max-width: 700px), (pointer: coarse)').matches;
+    if (useMobileAutocomplete) {
+      setupAutocomplete(from, document.querySelector('#quick-origin-options'));
+      setupAutocomplete(to, document.querySelector('#quick-destination-options'));
+    }
     let activeService = 'flight';
     const config = {
       flight: { from: 'From', to: 'To', fromHint: 'e.g., Chicago (ORD)', toHint: 'e.g., Karachi, Pakistan', dateFrom: 'Departure date', dateTo: 'Return date', people: 'Travellers', note: 'A travel consultant replies personally—usually by phone or WhatsApp.', showTo: true },

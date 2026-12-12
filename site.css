@@ -188,3 +188,12 @@ main[tabindex="-1"]:focus{outline:none}
 .one11-chat-launcher:hover::after,.one11-chat-launcher:focus-visible::after{opacity:1;transform:translateX(0)}
 @media(max-width:680px){.one11-chat-launcher{right:14px!important;bottom:14px!important;width:68px!important;height:68px!important}}
 @media(prefers-reduced-motion:reduce){.one11-chat-launcher,.one11-chat-launcher::after{transition:none!important}}
+
+
+/* Social profile links in every page footer */
+.footer-bottom .footer-social-links{display:inline-flex;align-items:center;gap:9px;margin-right:2px}
+.footer-bottom a.footer-social-icon{width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(219,229,240,.45);border-radius:50%;color:#fff;transition:background .18s ease,border-color .18s ease,transform .18s ease}
+.footer-bottom a.footer-social-icon:hover{background:#2b6fd5;border-color:#2b6fd5;transform:translateY(-2px)}
+.footer-social-icon svg{width:17px;height:17px;fill:currentColor}
+.footer-bottom a.footer-social-icon:focus-visible{outline:3px solid #e5be55;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.footer-bottom a.footer-social-icon{transition:none}}

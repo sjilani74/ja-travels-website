@@ -412,3 +412,60 @@
     }
   });
 })();
+
+/* Branded image launcher for the One11AI chat widget. */
+(() => {
+  if (document.querySelector('.one11-chat-launcher')) return;
+  const launcher = document.createElement('button');
+  launcher.className = 'one11-chat-launcher';
+  launcher.type = 'button';
+  launcher.setAttribute('aria-label', 'Open One11AI chat assistant');
+  launcher.title = 'Chat with One11AI';
+  launcher.hidden = true;
+  const image = document.createElement('img');
+  image.src = 'assets/one11ai-chat-robot.png';
+  image.alt = '';
+  image.width = 90;
+  image.height = 90;
+  launcher.append(image);
+  document.body.append(launcher);
+
+  let chatButton = null;
+  let expandedObserver = null;
+  function findLauncher(root = document) {
+    const direct = root.querySelector?.('button[aria-controls="one11-chat-panel"]');
+    if (direct) return direct;
+    for (const node of root.querySelectorAll?.('*') || []) {
+      if (node.shadowRoot) {
+        const found = findLauncher(node.shadowRoot);
+        if (found) return found;
+      }
+    }
+    return null;
+  }
+  function syncLauncher() {
+    const found = findLauncher();
+    if (!found) return;
+    if (chatButton !== found) {
+      if (expandedObserver) expandedObserver.disconnect();
+      chatButton = found;
+      expandedObserver = new MutationObserver(() => {
+        launcher.hidden = chatButton.getAttribute('aria-expanded') === 'true';
+      });
+      expandedObserver.observe(chatButton, { attributes: true, attributeFilter: ['aria-expanded'] });
+    }
+    chatButton.style.setProperty('display', 'none', 'important');
+    launcher.hidden = chatButton.getAttribute('aria-expanded') === 'true';
+  }
+  launcher.addEventListener('click', () => {
+    syncLauncher();
+    chatButton?.click();
+  });
+  new MutationObserver(syncLauncher).observe(document.documentElement, { childList: true, subtree: true });
+  syncLauncher();
+  const widgetPoll = setInterval(() => {
+    syncLauncher();
+    if (chatButton) clearInterval(widgetPoll);
+  }, 500);
+  setTimeout(() => clearInterval(widgetPoll), 15000);
+})();

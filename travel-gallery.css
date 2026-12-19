@@ -1,0 +1,125 @@
+/* Rotating destination and airfare photos. */
+[data-rotate-gallery] .gallery-frame {
+  opacity: 0; transition: opacity .9s ease-in-out, transform .55s ease; pointer-events: none;
+}
+[data-rotate-gallery] .gallery-frame.is-active { opacity: 1; }
+.destination-card[data-rotate-gallery]::after,
+.destination-tile[data-rotate-gallery]::after { z-index: 1; pointer-events: none; }
+.destination-tile[data-rotate-gallery] > span,
+.destination-tile[data-rotate-gallery] > b { z-index: 2; }
+.destination-card[data-rotate-gallery] > span { z-index: 2; }
+.fare-tile-image[data-rotate-gallery] { position: relative; }
+.fare-tile-image[data-rotate-gallery] .gallery-frame {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+}
+.destination-tile[data-rotate-gallery] {
+  display: flex; flex-direction: column; justify-content: flex-end;
+  gap: 5px; padding: 16px 17px;
+}
+.destination-tile[data-rotate-gallery] > span,
+.destination-tile[data-rotate-gallery] > b {
+  position: relative; inset: auto; display: block;
+}
+.destination-tile[data-rotate-gallery] > span { font-size: 12px; line-height: 1.35; }
+.destination-tile[data-rotate-gallery] > b { line-height: 1.2; }
+
+/* Full-width mobile website banner with two overlapping phone previews. */
+.footer-mobile-promo {
+  background: linear-gradient(to bottom, #f7f8fa 0 62px, #25313d 62px 100%);
+  color: #fff;
+}
+.footer-mobile-inner {
+  position: relative; display: grid; grid-template-columns: 250px minmax(0, 1fr) 124px;
+  align-items: center; gap: clamp(22px, 3vw, 46px);
+  width: min(1190px, 90%); min-height: 242px; margin: 0 auto;
+  padding: 62px 0 16px;
+}
+.footer-device-pair {
+  position: absolute; top: 0; bottom: 0; left: 0; width: 250px; overflow: hidden;
+}
+.footer-phone {
+  position: absolute; top: 10px; left: 8px; width: 139px; aspect-ratio: 390 / 844;
+  border: 3px solid #0b1119; border-radius: 17% / 8%; background: #101b29;
+  box-shadow: 0 4px 13px #0006, inset 0 0 0 1px #899bad; overflow: hidden;
+}
+.footer-phone-front { z-index: 2; }
+.footer-phone-back { top: 34px; left: 118px; width: 120px; z-index: 1; }
+.footer-phone-screen {
+  position: absolute; inset: 3px; overflow: hidden;
+  border-radius: 14% / 7%; background: #f4f6f8;
+}
+.footer-phone-screen img {
+  position: absolute; top: 5%; width: 100%; height: 95%; object-fit: cover; object-position: top;
+}
+.footer-phone-status {
+  position: absolute; z-index: 2; top: 3px; left: 3px; right: 3px; height: 5%;
+  display: flex; align-items: center; justify-content: space-between; padding: 0 9%;
+  background: #f4f6f8; color: #102033; font: 700 5px/1 Arial, sans-serif;
+}
+.footer-phone-island {
+  position: absolute; z-index: 3; top: 4px; left: 50%; transform: translateX(-50%);
+  width: 27%; height: 2.8%; border-radius: 20px; background: #111b28;
+}
+.footer-mobile-copy { grid-column: 2; }
+.footer-mobile-copy h2 {
+  margin: 0 0 6px; color: #fff; font: 700 clamp(20px, 2vw, 25px)/1.25 var(--sans);
+  letter-spacing: -.015em;
+}
+.footer-mobile-copy p { margin: 0 0 12px; color: #edf2f7; font-size: 15px; line-height: 1.5; max-width: 620px; }
+.footer-mobile-copy a {
+  display: inline-flex; align-items: center; gap: 8px; color: #fff; font-size: 15px;
+  font-weight: 700; text-decoration: underline; text-underline-offset: 3px;
+}
+.footer-mobile-copy a:hover { color: #ffdc72; }
+.footer-qr {
+  grid-column: 3; display: block; width: 124px; padding: 8px; background: #fff;
+  border-radius: 5px; line-height: 0;
+}
+.footer-qr img { display: block; width: 100%; height: auto; }
+@media (max-width: 760px) {
+  .footer-mobile-promo { background: linear-gradient(to bottom, #f7f8fa 0 40px, #25313d 40px 100%); }
+  .footer-mobile-inner {
+    width: 92%; min-height: 220px; grid-template-columns: 37% minmax(0, 1fr);
+    gap: 9px 14px; padding: 44px 0 16px;
+  }
+  .footer-device-pair { width: 37%; }
+  .footer-phone { left: 0; width: clamp(70px, 20vw, 110px); border-width: 2px; }
+  .footer-phone-back { top: 27px; left: 43%; width: clamp(62px, 17vw, 94px); }
+  .footer-mobile-copy { grid-column: 2; grid-row: 1; }
+  .footer-mobile-copy h2 { font-size: clamp(18px, 5vw, 23px); }
+  .footer-mobile-copy p, .footer-mobile-copy a { font-size: 13px; }
+  .footer-mobile-copy p { margin-bottom: 7px; line-height: 1.4; }
+  .footer-qr { grid-column: 2; grid-row: 2; width: 82px; padding: 5px; }
+  .destination-tile[data-rotate-gallery] { padding: 11px 12px; gap: 4px; }
+  .destination-tile[data-rotate-gallery] > span { font-size: 10px; letter-spacing: .09em; }
+  .destination-tile[data-rotate-gallery] > b { font-size: clamp(15px, 4.1vw, 18px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-rotate-gallery] .gallery-frame { transition: none; }
+}
+
+/* Footer links are grouped consistently on every page. */
+.footer { background: #132333; }
+.footer-directory-inner {
+  width: min(1190px, 90%); margin: 0 auto; padding: 34px 0 38px;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(20px, 3vw, 44px);
+}
+.footer-directory-group { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; min-width: 0; }
+.footer-directory-group h2 {
+  margin: 0 0 5px; color: #fff; font: 700 16px/1.35 var(--sans); text-transform: uppercase;
+}
+.footer-directory-group a { color: #edf2f7; text-decoration: none; font: 500 15px/1.45 var(--sans); overflow-wrap: anywhere; }
+.footer-directory-group a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.footer-directory-brand .footer-logo { width: 100px; height: 45px; object-fit: contain; object-position: left; }
+.footer-directory-brand p { margin: 0; color: #d7e3ee; font: 400 14px/1.5 var(--sans); }
+.footer-directory-brand .footer-social-links { display: flex; gap: 8px; margin-top: 4px; }
+.footer-directory-brand .footer-social-icon {
+  display: inline-flex; width: 34px; height: 34px; align-items: center; justify-content: center;
+  border: 1px solid #7a8a99; border-radius: 50%; color: #fff;
+}
+.footer-directory-brand .footer-social-icon:hover { background: #2b6fd5; text-decoration: none; }
+@media (max-width: 760px) {
+  .footer-directory-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; padding: 25px 0; }
+  .footer-directory-group h2 { font-size: 14px; }
+  .footer-directory-group a { font-size: 13px; }
+}

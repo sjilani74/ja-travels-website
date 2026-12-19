@@ -1,0 +1,18 @@
+.pwa-install-button,.ja-dialog-close {
+  display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
+  border:1px solid #b99549;border-radius:.7rem;background:#071a2d;color:#fff;
+  padding:.75rem 1rem;font:600 .95rem/1.25 system-ui,sans-serif;cursor:pointer;
+}
+.pwa-install-button[hidden],.ja-offline-notice[hidden]{display:none!important}
+.pwa-install-button:hover,.ja-dialog-close:hover{background:#173b59}
+.pwa-install-button:focus-visible,.ja-dialog-close:focus-visible{outline:3px solid #d9ad50;outline-offset:3px}
+.pwa-home-callout{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin:1rem auto 2rem;padding:1rem 1.25rem;border:1px solid #d5dfe8;border-radius:1rem;background:#f3f7fa;color:#10283e}
+.pwa-home-callout p{margin:0;font:500 .95rem/1.5 system-ui,sans-serif}
+.footer-directory-brand .pwa-install-button{margin-top:.75rem}
+.ja-install-dialog{width:min(92vw,30rem);max-height:85vh;overflow:auto;border:1px solid #b9c9d5;border-radius:1.1rem;padding:1.5rem;color:#10283e;background:#fff;font:1rem/1.55 system-ui,sans-serif;box-shadow:0 10px 40px #071a2d33}
+.ja-install-dialog::backdrop{background:#071a2d99}
+.ja-install-dialog h2{font:700 1.5rem/1.2 system-ui,sans-serif;margin:0 0 .6rem}
+.ja-install-dialog li{margin:.5rem 0}
+.ja-offline-notice,.ja-preview-notice{padding:.45rem 1rem;text-align:center;font:600 .85rem/1.4 system-ui,sans-serif;color:#142d43;background:#f8e8b8}
+.ja-preview-notice{background:#e2edf6}
+@media(max-width:600px){.pwa-home-callout{align-items:flex-start;flex-direction:column}.pwa-install-button{min-height:44px}}

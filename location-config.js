@@ -1,3 +1,4 @@
 // Optional worldwide city autocomplete powered by GeoNames.
-// Enter your GeoNames username after creating an account and enabling web services.
-window.JA_TRAVEL_GEONAMES_USERNAME = 'jatravelinc';
+// Local previews use bundled suggestions without sending search text externally.
+window.JA_TRAVEL_GEONAMES_USERNAME =
+  ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) ? '' : 'jatravelinc';

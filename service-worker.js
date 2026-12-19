@@ -1,17 +1,17 @@
 /* JA Travel Inc. offline support. Change VERSION when releasing updated offline files. */
-const VERSION = 'v2-no-flight-search';
+const VERSION = 'v4-form-delivery';
 const ROOT = new URL('./', self.location.href);
 const PREFIX = 'ja-travel-pwa-' + encodeURIComponent(ROOT.pathname) + '-';
 const CACHE = PREFIX + VERSION;
 const PAGES = [
   'index.html', 'about.html', 'contact.html', 'destinations.html', 'services.html',
   'quote.html', 'feedback.html', 'privacy.html', 'terms.html', 'image-credits.html',
-  'offline.html'
+  'offline.html', 'install.html'
 ];
 const SHELL = [
   ...PAGES, 'site.css', 'site.js', 'hero-slideshow.css', 'hero-slideshow.js',
   'travel-gallery.css', 'travel-gallery.js',
-  'location-config.js', 'ja-pwa.css', 'ja-pwa.js', 'site-chat-loader.js',
+  'location-config.js', 'ja-install-page.css', 'assets/ja-travel-install-qr.svg', 'ja-pwa.css', 'ja-pwa.js', 'site-chat-loader.js',
   'manifest.webmanifest', 'assets/logo.png', 'assets/homepage-hero.webp',
   'assets/app-icons/ja-icon-192.png', 'assets/app-icons/ja-icon-512.png',
   'assets/app-icons/ja-icon-maskable-512.png', 'assets/app-icons/apple-touch-icon.png'

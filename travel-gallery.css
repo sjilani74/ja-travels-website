@@ -29,7 +29,7 @@
   color: #fff;
 }
 .footer-mobile-inner {
-  position: relative; display: grid; grid-template-columns: 250px minmax(0, 1fr) 124px;
+  position: relative; display: grid; grid-template-columns: 250px minmax(0, 1fr) 156px;
   align-items: center; gap: clamp(22px, 3vw, 46px);
   width: min(1190px, 90%); min-height: 242px; margin: 0 auto;
   padding: 62px 0 16px;
@@ -72,7 +72,7 @@
 }
 .footer-mobile-copy a:hover { color: #ffdc72; }
 .footer-qr {
-  grid-column: 3; display: block; width: 124px; padding: 8px; background: #fff;
+  grid-column: 3; display: block; width: 156px; padding: 8px; background: #fff;
   border-radius: 5px; line-height: 0;
 }
 .footer-qr img { display: block; width: 100%; height: auto; }
@@ -89,7 +89,7 @@
   .footer-mobile-copy h2 { font-size: clamp(18px, 5vw, 23px); }
   .footer-mobile-copy p, .footer-mobile-copy a { font-size: 13px; }
   .footer-mobile-copy p { margin-bottom: 7px; line-height: 1.4; }
-  .footer-qr { grid-column: 2; grid-row: 2; width: 82px; padding: 5px; }
+  .footer-qr { grid-column: 2; grid-row: 2; width: 112px; padding: 6px; }
   .destination-tile[data-rotate-gallery] { padding: 11px 12px; gap: 4px; }
   .destination-tile[data-rotate-gallery] > span { font-size: 10px; letter-spacing: .09em; }
   .destination-tile[data-rotate-gallery] > b { font-size: clamp(15px, 4.1vw, 18px); }

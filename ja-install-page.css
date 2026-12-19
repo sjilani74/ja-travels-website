@@ -1,0 +1,25 @@
+.ja-install-page { color: #122a40; background: #f4f7fa; }
+.ja-install-hero { background: linear-gradient(120deg,#071a2d,#173e60); color:#fff; padding:clamp(32px,6vw,76px) 20px; }
+.ja-install-hero-inner { max-width:980px; margin:auto; display:flex; align-items:center; gap:clamp(20px,4vw,42px); }
+.ja-install-app-icon { flex:none; width:clamp(76px,12vw,112px); height:auto; border-radius:22%; box-shadow:0 8px 24px #0004; }
+.ja-install-eyebrow { color:#f4cb68; font:700 .8rem/1.4 system-ui,sans-serif; letter-spacing:.15em; margin:0 0 .55rem; }
+.ja-install-hero h1 { color:#fff; font:600 clamp(2rem,5vw,3.8rem)/1.1 var(--serif, Georgia, serif); letter-spacing:-.035em; margin:0 0 .75rem; }
+.ja-install-hero p:not(.ja-install-eyebrow) { color:#e3edf6; font-size:clamp(1rem,2vw,1.2rem); line-height:1.55; margin:0; max-width:640px; }
+.ja-install-actions { margin-top:1.35rem; display:flex; align-items:center; gap:1rem; flex-wrap:wrap; }
+.ja-install-actions .pwa-install-button { color:#071a2d; background:#f4cb68; border-color:#f4cb68; min-height:44px; }
+.ja-install-actions .pwa-install-button:hover { background:#ffe29a; }
+.ja-install-actions a { color:#fff; font-weight:700; text-underline-offset:3px; }
+.ja-install-instructions { max-width:1020px; margin:auto; padding:clamp(28px,5vw,60px) 20px; scroll-margin-top:90px; }
+.ja-install-instructions h2 { margin:0 0 .5rem; font:600 clamp(1.8rem,4vw,2.7rem)/1.15 var(--serif, Georgia, serif); color:#10283e; }
+.ja-install-intro,.ja-install-note { line-height:1.55; color:#40576a; }
+.ja-install-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; margin:1.5rem 0; }
+.ja-install-card { padding:clamp(20px,3vw,30px); background:#fff; border:1px solid #d6e0e8; border-radius:18px; box-shadow:0 6px 18px #122a400b; }
+.ja-install-card h3 { margin:0 0 .75rem; font:700 1.35rem/1.3 system-ui,sans-serif; color:#10283e; }
+.ja-install-card ol { margin:0; padding-left:1.4rem; line-height:1.55; }
+.ja-install-card li { padding:.2rem 0 .2rem .2rem; }
+.ja-install-home-link { color:#095b95; font-weight:700; text-underline-offset:3px; }
+.ja-install-page a:focus-visible,.ja-install-page button:focus-visible { outline:3px solid #d5a83e; outline-offset:4px; }
+@media(max-width:650px) {
+  .ja-install-hero-inner { align-items:flex-start; flex-direction:column; gap:16px; }
+  .ja-install-grid { grid-template-columns:1fr; gap:12px; }
+}

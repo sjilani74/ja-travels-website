@@ -1,3 +1,25 @@
+// FormSubmit acceptance is not proof that a message reached the inbox.
+// Require a valid success response and retain entered data when delivery is uncertain.
+async function submitToFormSubmit(payload) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 25000);
+  try {
+    const response = await fetch('https://formsubmit.co/ajax/contact@jatravelinc.com', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(payload),
+      signal: controller.signal
+    });
+    const result = await response.json();
+    const accepted = result && (result.success === true || result.success === 'true');
+    if (!response.ok || !accepted || /activat|confirm(?:ation)? (?:your|the) (?:email|form)/i.test(String(result.message || ''))) {
+      throw new Error('Submission was not confirmed');
+    }
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 (() => {
   const menu = document.querySelector('.menu-toggle');
   const nav = document.querySelector('.nav');
@@ -342,19 +364,15 @@
     status.setAttribute('role', 'status');
     status.textContent = '';
     try {
-      const response = await fetch('https://formsubmit.co/ajax/contact@jatravelinc.com', {
-        method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(payload)
-      });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok || String(result.success) === 'false') throw new Error('Unable to send');
+      await submitToFormSubmit(payload);
       status.setAttribute('role', 'status');
-      status.textContent = 'Thanks. Your inquiry has been sent, and our team will follow up.';
+      status.textContent = 'Thanks. Your inquiry was submitted, and our team will follow up.';
       status.focus();
       form.reset();
       syncHotel();
     } catch (_) {
       status.setAttribute('role', 'alert');
-      status.textContent = 'The form could not send right now. If this is the first submission, check contact@jatravelinc.com for a FormSubmit activation email and approve it. You can also email us directly or call one of our offices.';
+      status.textContent = 'We could not confirm your inquiry was sent. Please email contact@jatravelinc.com or call us before retrying to avoid a duplicate.';
       status.focus();
     } finally {
       button.disabled = false;
@@ -392,19 +410,13 @@
     status.setAttribute('role', 'status');
     status.textContent = '';
     try {
-      const response = await fetch('https://formsubmit.co/ajax/contact@jatravelinc.com', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok || String(result.success) === 'false') throw new Error('Unable to send');
-      status.textContent = 'Thank you. Your review has been sent to our team. It will not appear on the website automatically.';
+      await submitToFormSubmit(payload);
+      status.textContent = 'Thank you. Your review was submitted. It will not appear on the website automatically.';
       status.focus();
       form.reset();
     } catch (_) {
       status.setAttribute('role', 'alert');
-      status.textContent = 'We could not send your review right now. Please email contact@jatravelinc.com.';
+      status.textContent = 'We could not confirm your review was sent. Please email contact@jatravelinc.com before retrying to avoid a duplicate.';
       status.focus();
     } finally {
       button.disabled = false;

@@ -1,18 +1,15 @@
-JA Travel Inc. complete website
+JA Travel Inc. website — Web3Forms update
 
-1. Extract the ZIP and open the folder containing index.html, site.css and assets.
-2. Back up your current website folder.
-3. Copy the extracted website contents into your GitHub Pages repository.
-   Keep the assets folder and all its subfolders together.
-4. Keep your existing CNAME. The included CNAME is www.jatravelinc.com.
-5. In VS Code, open Source Control, commit your changes, then push or sync.
-6. After GitHub Pages deploys, refresh the site with Ctrl+F5.
+This package connects the travel inquiry and website feedback forms to Web3Forms.
+The access key is public and is included in the form HTML.
 
-The footer includes two mobile website previews and a QR code linking to
-https://www.jatravelinc.com/. The first Karachi airfare image has been replaced
-with a high-resolution photograph. Photo credits are on image-credits.html.
-The hero and destination/airfare cards rotate automatically, with no visible
-playback controls. Reduced-motion preferences are respected.
+Publish using VS Code:
+1. Extract the ZIP to a new folder on your computer.
+2. Open your existing ja-travels-website repository folder in VS Code.
+3. Copy the extracted files and folders into the repository root (where index.html is). Merge the assets folder if prompted. Replace matching website files.
+4. Keep your existing .git folder and CNAME. This package includes CNAME for jatravelinc.com.
+5. In Source Control, review the changes, enter a commit message, commit, then push/sync to GitHub.
+6. After GitHub Pages finishes deploying, open https://www.jatravelinc.com/quote.html and send one test inquiry. Check contact@jatravelinc.com and its spam folder. Test feedback.html once if desired.
+7. Successful submissions open https://www.jatravelinc.com/thanks.html, which has a Return to JA Travel button.
 
-This copy is based on the previous website package. Preserve any newer local
-edits when copying files.
+The service must be configured to deliver to contact@jatravelinc.com. API acceptance does not guarantee email delivery. If you see an uncertain receipt message, check your inbox before retrying to avoid duplicates.

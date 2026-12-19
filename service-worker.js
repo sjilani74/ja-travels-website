@@ -1,5 +1,5 @@
 /* JA Travel Inc. offline support. Change VERSION when releasing updated offline files. */
-const VERSION = 'v5-native-form-submit';
+const VERSION = 'v6-web3forms';
 const ROOT = new URL('./', self.location.href);
 const PREFIX = 'ja-travel-pwa-' + encodeURIComponent(ROOT.pathname) + '-';
 const CACHE = PREFIX + VERSION;

@@ -1,32 +1,57 @@
-// Submit through the browser's standard form navigation. FormSubmit redirects
-// to our thank-you page after accepting the submission.
+// Submit inquiries and reviews to Web3Forms. Only confirm after API acceptance.
 function prepareFormNavigation(form, status) {
   const button = form.querySelector('button[type="submit"]');
   const originalLabel = button.innerHTML;
+  let submitting = false;
   const restore = () => {
+    submitting = false;
     button.disabled = false;
     button.innerHTML = originalLabel;
     status.textContent = '';
     status.setAttribute('role', 'status');
   };
-  form.addEventListener('submit', event => {
-    if (event.defaultPrevented) return;
-    if (form.id === 'quote-form') {
-      let replyTo = form.querySelector('input[name="_replyto"]');
-      if (!replyTo) {
-        replyTo = document.createElement('input');
-        replyTo.type = 'hidden';
-        replyTo.name = '_replyto';
-        form.appendChild(replyTo);
-      }
-      replyTo.value = form.elements.email.value;
-    }
-    button.disabled = true;
-    button.textContent = 'Submitting…';
-    status.setAttribute('role', 'status');
-    status.textContent = 'Submitting…';
-  });
   window.addEventListener('pageshow', restore);
+  // Without fetch, the browser submits the HTML form to Web3Forms normally.
+  if (!window.fetch || !window.FormData) return;
+  form.addEventListener('submit', async event => {
+    if (event.defaultPrevented) return;
+    event.preventDefault();
+    if (submitting) return;
+    submitting = true;
+    const data = new FormData(form);
+    button.disabled = true;
+    button.textContent = 'Sending…';
+    status.setAttribute('role', 'status');
+    status.textContent = 'Sending your submission…';
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 30000);
+    try {
+      const response = await fetch(form.action, {
+        method: 'POST',
+        headers: { Accept: 'application/json' },
+        body: data,
+        signal: controller.signal
+      });
+      const result = await response.json();
+      if (response.ok && result.success === true) {
+        status.textContent = 'Submission received. Opening confirmation…';
+        window.location.assign('thanks.html');
+        return;
+      }
+      status.setAttribute('role', 'alert');
+      status.textContent = 'The form service could not accept your submission. Please try again later or email contact@jatravelinc.com.';
+    } catch (_) {
+      status.setAttribute('role', 'alert');
+      status.textContent = 'We could not confirm receipt. Please contact contact@jatravelinc.com before retrying to avoid a duplicate.';
+    } finally {
+      window.clearTimeout(timeout);
+      if (!status.textContent.includes('Opening confirmation')) {
+        submitting = false;
+        button.disabled = false;
+        button.innerHTML = originalLabel;
+      }
+    }
+  });
 }
 
 (() => {

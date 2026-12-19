@@ -1,23 +1,32 @@
-// FormSubmit acceptance is not proof that a message reached the inbox.
-// Require a valid success response and retain entered data when delivery is uncertain.
-async function submitToFormSubmit(payload) {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 25000);
-  try {
-    const response = await fetch('https://formsubmit.co/ajax/contact@jatravelinc.com', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify(payload),
-      signal: controller.signal
-    });
-    const result = await response.json();
-    const accepted = result && (result.success === true || result.success === 'true');
-    if (!response.ok || !accepted || /activat|confirm(?:ation)? (?:your|the) (?:email|form)/i.test(String(result.message || ''))) {
-      throw new Error('Submission was not confirmed');
+// Submit through the browser's standard form navigation. FormSubmit redirects
+// to our thank-you page after accepting the submission.
+function prepareFormNavigation(form, status) {
+  const button = form.querySelector('button[type="submit"]');
+  const originalLabel = button.innerHTML;
+  const restore = () => {
+    button.disabled = false;
+    button.innerHTML = originalLabel;
+    status.textContent = '';
+    status.setAttribute('role', 'status');
+  };
+  form.addEventListener('submit', event => {
+    if (event.defaultPrevented) return;
+    if (form.id === 'quote-form') {
+      let replyTo = form.querySelector('input[name="_replyto"]');
+      if (!replyTo) {
+        replyTo = document.createElement('input');
+        replyTo.type = 'hidden';
+        replyTo.name = '_replyto';
+        form.appendChild(replyTo);
+      }
+      replyTo.value = form.elements.email.value;
     }
-  } finally {
-    clearTimeout(timeout);
-  }
+    button.disabled = true;
+    button.textContent = 'Submitting…';
+    status.setAttribute('role', 'status');
+    status.textContent = 'Submitting…';
+  });
+  window.addEventListener('pageshow', restore);
 }
 
 (() => {
@@ -352,33 +361,7 @@ async function submitToFormSubmit(payload) {
   syncHotel();
   if (params.has('hotel_city') && hotelCity) { hotelCity.value = params.get('hotel_city'); if (!hotelCity.value) hotelCity.value = 'Other city in Pakistan'; markPrefilled(hotelCity); }
 
-  form.addEventListener('submit', async event => {
-    event.preventDefault();
-    const button = form.querySelector('button[type="submit"]');
-    const payload = Object.fromEntries(new FormData(form).entries());
-    payload._subject = `New JA Travel Inc. inquiry — ${payload.service || 'Website'}`;
-    payload._template = 'table';
-    payload._replyto = payload.email || '';
-    button.disabled = true;
-    button.innerHTML = 'Sending…';
-    status.setAttribute('role', 'status');
-    status.textContent = '';
-    try {
-      await submitToFormSubmit(payload);
-      status.setAttribute('role', 'status');
-      status.textContent = 'Thanks. Your inquiry was submitted, and our team will follow up.';
-      status.focus();
-      form.reset();
-      syncHotel();
-    } catch (_) {
-      status.setAttribute('role', 'alert');
-      status.textContent = 'We could not confirm your inquiry was sent. Please email contact@jatravelinc.com or call us before retrying to avoid a duplicate.';
-      status.focus();
-    } finally {
-      button.disabled = false;
-      button.innerHTML = 'Send my inquiry <b>↗</b>';
-    }
-  });
+  prepareFormNavigation(form, status);
 })();
 
 (() => {
@@ -396,33 +379,7 @@ async function submitToFormSubmit(payload) {
   form.addEventListener('change', event => {
     if (event.target.checkValidity()) event.target.removeAttribute('aria-invalid');
   });
-  form.addEventListener('submit', async event => {
-    event.preventDefault();
-    const button = form.querySelector('button[type="submit"]');
-    const payload = Object.fromEntries(new FormData(form).entries());
-    payload.publish_permission = form.elements.publish_permission.checked
-      ? 'Permission granted for possible publication; display name is included only if provided.'
-      : 'Private feedback only — no publication permission.';
-    payload._subject = 'New JA Travel Inc. website review';
-    payload._template = 'table';
-    button.disabled = true;
-    button.innerHTML = 'Sending…';
-    status.setAttribute('role', 'status');
-    status.textContent = '';
-    try {
-      await submitToFormSubmit(payload);
-      status.textContent = 'Thank you. Your review was submitted. It will not appear on the website automatically.';
-      status.focus();
-      form.reset();
-    } catch (_) {
-      status.setAttribute('role', 'alert');
-      status.textContent = 'We could not confirm your review was sent. Please email contact@jatravelinc.com before retrying to avoid a duplicate.';
-      status.focus();
-    } finally {
-      button.disabled = false;
-      button.innerHTML = 'Send my review <b aria-hidden="true">↗</b>';
-    }
-  });
+  prepareFormNavigation(form, status);
 })();
 
 /* Branded image launcher for the One11AI chat widget. */

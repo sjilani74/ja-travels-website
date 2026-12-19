@@ -1,12 +1,12 @@
 /* JA Travel Inc. offline support. Change VERSION when releasing updated offline files. */
-const VERSION = 'v4-form-delivery';
+const VERSION = 'v5-native-form-submit';
 const ROOT = new URL('./', self.location.href);
 const PREFIX = 'ja-travel-pwa-' + encodeURIComponent(ROOT.pathname) + '-';
 const CACHE = PREFIX + VERSION;
 const PAGES = [
   'index.html', 'about.html', 'contact.html', 'destinations.html', 'services.html',
   'quote.html', 'feedback.html', 'privacy.html', 'terms.html', 'image-credits.html',
-  'offline.html', 'install.html'
+  'offline.html', 'install.html', 'thanks.html'
 ];
 const SHELL = [
   ...PAGES, 'site.css', 'site.js', 'hero-slideshow.css', 'hero-slideshow.js',

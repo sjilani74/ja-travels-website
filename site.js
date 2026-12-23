@@ -116,6 +116,188 @@ function prepareFormNavigation(form, status) {
     });
   });
 
+  // Shared city suggestions for the homepage and inquiry form.
+  // GeoNames supplements this offline list when the configured service is available.
+  const placeCities = [
+    ['Chicago','United States','ORD'], ['Chicago Midway','United States','MDW'],
+    ['New York','United States','JFK'], ['Newark','United States','EWR'],
+    ['Los Angeles','United States','LAX'], ['San Francisco','United States','SFO'],
+    ['Dallas','United States','DFW'], ['Houston','United States','IAH'],
+    ['Atlanta','United States','ATL'], ['Boston','United States','BOS'],
+    ['Washington','United States','IAD'], ['Detroit','United States','DTW'],
+    ['Minneapolis','United States','MSP'], ['Seattle','United States','SEA'],
+    ['Miami','United States','MIA'], ['Toronto','Canada','YYZ'],
+    ['Vancouver','Canada','YVR'], ['Montreal','Canada','YUL'],
+    ['Karachi','Pakistan','KHI'], ['Lahore','Pakistan','LHE'],
+    ['Islamabad','Pakistan','ISB'], ['Peshawar','Pakistan','PEW'],
+    ['Quetta','Pakistan','UET'], ['Multan','Pakistan','MUX'],
+    ['Sialkot','Pakistan','SKT'], ['Faisalabad','Pakistan','LYP'],
+    ['Delhi','India','DEL'], ['Mumbai','India','BOM'],
+    ['Bangalore','India','BLR'], ['Bengaluru','India','BLR'],
+    ['Chennai','India','MAA'], ['Hyderabad','India','HYD'], ['Kolkata','India','CCU'],
+    ['London','United Kingdom','LHR'], ['Manchester','United Kingdom','MAN'],
+    ['Frankfurt','Germany','FRA'], ['Paris','France','CDG'],
+    ['Madrid','Spain','MAD'], ['Zurich','Switzerland','ZRH'],
+    ['Amsterdam','Netherlands','AMS'], ['Istanbul','Türkiye','IST'],
+    ['Jeddah','Saudi Arabia','JED'], ['Madinah','Saudi Arabia','MED'],
+    ['Makkah','Saudi Arabia',''], ['Riyadh','Saudi Arabia','RUH'],
+    ['Dubai','United Arab Emirates','DXB'], ['Abu Dhabi','United Arab Emirates','AUH'],
+    ['Doha','Qatar','DOH'], ['Muscat','Oman','MCT'], ['Dhaka','Bangladesh','DAC'],
+    ['Kathmandu','Nepal','KTM'], ['Colombo','Sri Lanka','CMB'],
+    ['Singapore','Singapore','SIN'], ['Kuala Lumpur','Malaysia','KUL'],
+    ['Bangkok','Thailand','BKK'], ['Sydney','Australia','SYD'],
+    ['Melbourne','Australia','MEL'], ['Tokyo','Japan','HND'], ['Cairo','Egypt','CAI']
+  ];
+  const placeKey = value => String(value || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  function setupPlaceSearch(input, datalist, isOrigin, getService = () => 'flight') {
+    if (!input || !datalist) return () => {};
+    const label = input.closest('label');
+    const initial = [...datalist.options].map(option => option.value).filter(Boolean);
+    const mobile = window.matchMedia('(max-width: 700px), (pointer: coarse)').matches;
+    const username = window.JA_TRAVEL_GEONAMES_USERNAME || '';
+    let options = [], matches = [], activeIndex = -1, timer, controller, requestNumber = 0, list = null;
+    if (mobile && label) {
+      list = document.createElement('div');
+      list.className = 'autocomplete-options';
+      list.id = input.id ? `${input.id}-suggestions` : 'quote-origin-suggestions';
+      list.setAttribute('role', 'listbox');
+      list.hidden = true;
+      label.classList.add('has-suggestions');
+      input.removeAttribute('list');
+      input.setAttribute('role', 'combobox');
+      input.setAttribute('aria-autocomplete', 'list');
+      input.setAttribute('aria-haspopup', 'listbox');
+      input.setAttribute('aria-controls', list.id);
+      input.setAttribute('aria-expanded', 'false');
+      input.setAttribute('autocomplete', 'off');
+      label.appendChild(list);
+    }
+    const localPlaces = () => {
+      const restricted = ['hotel', 'car'].includes(getService());
+      const base = restricted ? [] : initial.map(value => ({value, search: placeKey(value)}));
+      placeCities.forEach(([city, country, code]) => {
+        if (restricted && country !== 'Pakistan') return;
+        const value = isOrigin && !restricted && code ? `${city} (${code})` : `${city}, ${country}`;
+        base.push({value, search: placeKey(`${city} ${country} ${code}`)});
+      });
+      return base;
+    };
+    const close = () => {
+      if (!list) return;
+      list.hidden = true;
+      input.setAttribute('aria-expanded', 'false');
+      input.removeAttribute('aria-activedescendant');
+      activeIndex = -1;
+    };
+    const render = () => {
+      if (!list) return;
+      matches = options.slice(0, 8);
+      list.replaceChildren();
+      matches.forEach((value, index) => {
+        const option = document.createElement('div');
+        option.className = 'autocomplete-option';
+        option.id = `${list.id}-option-${index}`;
+        option.setAttribute('role', 'option');
+        option.setAttribute('aria-selected', 'false');
+        option.textContent = value;
+        option.addEventListener('pointerdown', event => event.preventDefault());
+        option.addEventListener('click', () => {
+          input.value = value;
+          input.dispatchEvent(new Event('input', {bubbles:true}));
+          input.dispatchEvent(new Event('change', {bubbles:true}));
+          clearTimeout(timer);
+          if (controller) controller.abort();
+          requestNumber++;
+          close();
+        });
+        list.appendChild(option);
+      });
+      list.hidden = matches.length === 0 || document.activeElement !== input;
+      input.setAttribute('aria-expanded', String(!list.hidden));
+      input.removeAttribute('aria-activedescendant');
+      activeIndex = -1;
+    };
+    const update = (remote = []) => {
+      const query = placeKey(input.value);
+      const local = localPlaces().filter(place => !query || place.search.includes(query) || placeKey(place.value).includes(query));
+      options = [...new Set([...local.map(place => place.value), ...remote])].slice(0, 100);
+      datalist.replaceChildren(...options.map(value => {
+        const option = document.createElement('option');
+        option.value = value;
+        return option;
+      }));
+      render();
+    };
+    const search = () => {
+      clearTimeout(timer);
+      if (controller) controller.abort();
+      const current = ++requestNumber;
+      const query = input.value.trim();
+      const scope = getService();
+      update();
+      if (!username || query.length < 2 || query.includes(',')) return;
+      timer = setTimeout(async () => {
+        controller = new AbortController();
+        const params = new URLSearchParams({
+          name_startsWith: query, featureClass: 'P', cities: 'cities1000',
+          maxRows: '8', orderby: 'population', lang: 'en', username
+        });
+        if (['hotel', 'car'].includes(scope)) params.set('country', 'PK');
+        try {
+          const response = await fetch(`https://secure.geonames.org/searchJSON?${params}`, {signal:controller.signal});
+          if (!response.ok) return;
+          const data = await response.json();
+          if (current !== requestNumber || input.value.trim() !== query || getService() !== scope) return;
+          const values = (data.geonames || []).map(place => {
+            const city = String(place.name || place.toponymName || '').replace(/,/g, ' ').trim();
+            const region = String(isOrigin && !['hotel','car'].includes(scope)
+              ? (place.adminName1 || place.countryName || '') : (place.countryName || '')).replace(/,/g, ' ').trim();
+            return city && region ? `${city}, ${region}` : '';
+          }).filter(Boolean);
+          update(values);
+        } catch (_) { /* Local suggestions remain available. */ }
+      }, 350);
+    };
+    input.addEventListener('input', search);
+    input.addEventListener('focus', () => { update(); });
+    input.addEventListener('keydown', event => {
+      if (!list || list.hidden) return;
+      if (event.key === 'Escape') { event.preventDefault(); close(); return; }
+      if (event.key === 'Enter' && activeIndex >= 0) {
+        event.preventDefault();
+        input.value = matches[activeIndex];
+        input.dispatchEvent(new Event('input', {bubbles:true}));
+        input.dispatchEvent(new Event('change', {bubbles:true}));
+        clearTimeout(timer);
+        if (controller) controller.abort();
+        requestNumber++;
+        close();
+        return;
+      }
+      if (!['ArrowDown','ArrowUp'].includes(event.key) || !matches.length) return;
+      event.preventDefault();
+      activeIndex = activeIndex < 0
+        ? (event.key === 'ArrowDown' ? 0 : matches.length - 1)
+        : (activeIndex + (event.key === 'ArrowDown' ? 1 : -1) + matches.length) % matches.length;
+      [...list.children].forEach((option, index) => {
+        option.setAttribute('aria-selected', String(index === activeIndex));
+        if (index === activeIndex) {
+          input.setAttribute('aria-activedescendant', option.id);
+          option.scrollIntoView({block:'nearest'});
+        }
+      });
+    });
+    if (list) input.addEventListener('blur', () => setTimeout(close, 120));
+    update();
+    return () => {
+      clearTimeout(timer);
+      if (controller) controller.abort();
+      requestNumber++;
+      update();
+      close();
+    };
+  }
+
   const quickForm = document.querySelector('#quick-form');
   if (quickForm) {
     const tabs = [...quickForm.parentElement.querySelectorAll('[data-quick-service]')];
@@ -127,138 +309,9 @@ function prepareFormNavigation(form, status) {
     const dateFrom = document.querySelector('#quick-date-from');
     const dateTo = document.querySelector('#quick-date-to');
     const note = document.querySelector('#quick-note');
-    const geoNamesUsername = window.JA_TRAVEL_GEONAMES_USERNAME || '';
-    const useMobileAutocomplete = window.matchMedia('(max-width: 700px), (pointer: coarse)').matches;
-    function setupPlaceSearch(input, datalist, isOrigin) {
-      if (!input || !datalist) return;
-      const label = input.closest('label');
-      const fallbackOptions = [...datalist.options].map(option => option.value).filter(Boolean);
-      let options = fallbackOptions;
-      let matches = [];
-      let activeIndex = -1;
-      let timer;
-      let requestController;
-      let requestNumber = 0;
-      let list = null;
-      if (useMobileAutocomplete) {
-        list = document.createElement('div');
-        list.className = 'autocomplete-options';
-        list.id = `${input.id}-suggestions`;
-        list.setAttribute('role', 'listbox');
-        list.hidden = true;
-        label.classList.add('has-suggestions');
-        input.removeAttribute('list');
-        input.setAttribute('role', 'combobox');
-        input.setAttribute('aria-autocomplete', 'list');
-        input.setAttribute('aria-haspopup', 'listbox');
-        input.setAttribute('aria-controls', list.id);
-        input.setAttribute('aria-expanded', 'false');
-        input.setAttribute('autocomplete', 'off');
-        label.appendChild(list);
-      }
-      function close() {
-        if (!list) return;
-        list.hidden = true;
-        input.setAttribute('aria-expanded', 'false');
-        input.removeAttribute('aria-activedescendant');
-        activeIndex = -1;
-      }
-      function setActive(index) {
-        const items = [...list.querySelectorAll('[role="option"]')];
-        if (!items.length) return;
-        activeIndex = (index + items.length) % items.length;
-        items.forEach((item, i) => {
-          item.setAttribute('aria-selected', String(i === activeIndex));
-          if (i === activeIndex) item.scrollIntoView({ block: 'nearest' });
-        });
-        input.setAttribute('aria-activedescendant', items[activeIndex].id);
-      }
-      function choose(value) {
-        input.value = value;
-        input.dispatchEvent(new Event('input', { bubbles: true }));
-        input.dispatchEvent(new Event('change', { bubbles: true }));
-        close();
-      }
-      function render() {
-        if (!list) return;
-        const query = input.value.trim().toLocaleLowerCase();
-        matches = options.filter(value => !query || value.toLocaleLowerCase().includes(query)).slice(0, 8);
-        list.replaceChildren();
-        matches.forEach((value, index) => {
-          const option = document.createElement('div');
-          option.className = 'autocomplete-option';
-          option.id = `${list.id}-option-${index}`;
-          option.setAttribute('role', 'option');
-          option.setAttribute('aria-selected', 'false');
-          option.textContent = value;
-          option.addEventListener('pointerdown', event => event.preventDefault());
-          option.addEventListener('click', () => choose(value));
-          list.appendChild(option);
-        });
-        list.hidden = matches.length === 0;
-        input.setAttribute('aria-expanded', String(matches.length > 0));
-        input.removeAttribute('aria-activedescendant');
-        activeIndex = -1;
-      }
-      function formatPlace(place) {
-        const city = String(place.name || place.toponymName || '').replace(/,/g, ' ').trim();
-        const qualifier = String(isOrigin ? (place.adminName1 || place.countryName || '') : (place.countryName || '')).replace(/,/g, ' ').trim();
-        return city && qualifier ? `${city}, ${qualifier}` : '';
-      }
-      function updateOptions(values) {
-        options = values.length ? [...new Set(values)] : fallbackOptions;
-        datalist.replaceChildren(...options.map(value => {
-          const option = document.createElement('option');
-          option.value = value;
-          return option;
-        }));
-        render();
-      }
-      function searchPlaces() {
-        if (!geoNamesUsername) return;
-        clearTimeout(timer);
-        const query = input.value.trim();
-        if (query.length < 2 || query.includes(',')) return;
-        if (requestController) requestController.abort();
-        const currentRequest = ++requestNumber;
-        timer = setTimeout(async () => {
-          requestController = new AbortController();
-          const params = new URLSearchParams({
-            name_startsWith: query,
-            featureClass: 'P',
-            cities: 'cities1000',
-            maxRows: '8',
-            orderby: 'population',
-            lang: 'en',
-            username: geoNamesUsername
-          });
-          if (isOrigin) params.set('country', 'US');
-          try {
-            const response = await fetch(`https://secure.geonames.org/searchJSON?${params}`, { signal: requestController.signal });
-            if (!response.ok) throw new Error('Place search unavailable');
-            const data = await response.json();
-            if (currentRequest !== requestNumber) return;
-            const locations = (data.geonames || []).map(formatPlace).filter(Boolean);
-            updateOptions(locations);
-          } catch (error) {
-            if (error.name !== 'AbortError' && currentRequest === requestNumber) updateOptions(fallbackOptions);
-          }
-        }, 350);
-      }
-      input.addEventListener('input', () => { render(); searchPlaces(); });
-      input.addEventListener('focus', render);
-      input.addEventListener('keydown', event => {
-        if (!list) return;
-        if (event.key === 'ArrowDown' && !list.hidden) { event.preventDefault(); setActive(activeIndex + 1); }
-        else if (event.key === 'ArrowUp' && !list.hidden) { event.preventDefault(); setActive(activeIndex < 0 ? matches.length - 1 : activeIndex - 1); }
-        else if (event.key === 'Enter' && !list.hidden && activeIndex >= 0) { event.preventDefault(); choose(matches[activeIndex]); }
-        else if (event.key === 'Escape' && !list.hidden) { event.preventDefault(); close(); }
-      });
-      if (list) input.addEventListener('blur', () => setTimeout(close, 120));
-    }
-    setupPlaceSearch(from, document.querySelector('#quick-origin-options'), true);
-    setupPlaceSearch(to, document.querySelector('#quick-destination-options'), false);
     let activeService = 'flight';
+    const refreshFrom = setupPlaceSearch(from, document.querySelector('#quick-origin-options'), true, () => activeService);
+    const refreshTo = setupPlaceSearch(to, document.querySelector('#quick-destination-options'), false, () => activeService);
     const config = {
       flight: { from: 'From', to: 'To', fromHint: 'e.g., Chicago (ORD)', toHint: 'e.g., Karachi, Pakistan', dateFrom: 'Departure date', dateTo: 'Return date', people: 'Travellers', note: 'A travel consultant replies personally—usually by phone or WhatsApp.', showTo: true },
       hotel: { from: 'Hotel city in Pakistan', to: 'To', fromHint: 'e.g., Karachi, Lahore, Islamabad', toHint: '', dateFrom: 'Check-in', dateTo: 'Check-out', people: 'Guests', note: 'Hotel inquiries are available for Pakistan only.', showTo: false },
@@ -274,6 +327,8 @@ function prepareFormNavigation(form, status) {
         dateTo.min = today;
       }
       activeService = service;
+      refreshFrom();
+      refreshTo();
       const item = config[service];
       tabs.forEach(tab => {
         const selected = tab.dataset.quickService === service;
@@ -285,7 +340,7 @@ function prepareFormNavigation(form, status) {
       to.placeholder = item.toHint;
       toWrap.hidden = !item.showTo;
       to.required = item.showTo;
-      to.pattern = service === 'flight' ? "[A-Za-zÀ-ÖØ-öø-ÿ0-9][A-Za-zÀ-ÖØ-öø-ÿ0-9 .’'()&/-]*,\\s*[A-Za-zÀ-ÖØ-öø-ÿ0-9][A-Za-zÀ-ÖØ-öø-ÿ0-9 .’'()&/-]*" : '';
+      to.removeAttribute('pattern');
       to.title = service === 'flight' ? 'Enter a destination city and country, such as Karachi, Pakistan.' : '';
       validateDestination();
       document.querySelector('#quick-date-from-label').textContent = `${item.dateFrom} *`;
@@ -297,7 +352,7 @@ function prepareFormNavigation(form, status) {
     tabs.forEach(tab => tab.addEventListener('click', () => selectService(tab.dataset.quickService, tab.dataset.quickService !== activeService)));
     dateFrom.addEventListener('change', () => { dateTo.min = dateFrom.value || today; if (dateTo.value && dateFrom.value && dateTo.value < dateFrom.value) dateTo.value = dateFrom.value; });
     dateTo.addEventListener('change', () => { if (dateFrom.value && dateTo.value && dateTo.value < dateFrom.value) dateTo.value = dateFrom.value; });
-    const destinationFormat = /^[A-Za-zÀ-ÖØ-öø-ÿ0-9][A-Za-zÀ-ÖØ-öø-ÿ0-9 .’'()&/-]*,\s*[A-Za-zÀ-ÖØ-öø-ÿ0-9][A-Za-zÀ-ÖØ-öø-ÿ0-9 .’'()&/-]*$/;
+    const destinationFormat = /^[^,\s][^,]*,\s*[^,\s][^,]*$/u;
     function validateDestination() {
       if (activeService === 'flight' && to.value.trim() && !destinationFormat.test(to.value.trim())) {
         to.setCustomValidity('Enter the destination as City, Country, for example Karachi, Pakistan.');
@@ -384,7 +439,22 @@ function prepareFormNavigation(form, status) {
   };
   service.addEventListener('change', () => { syncHotel(); syncDateLabels(); });
   syncHotel();
-  if (params.has('hotel_city') && hotelCity) { hotelCity.value = params.get('hotel_city'); if (!hotelCity.value) hotelCity.value = 'Other city in Pakistan'; markPrefilled(hotelCity); }
+  if (params.has('hotel_city') && hotelCity) {
+    const city = params.get('hotel_city').split(',')[0].trim();
+    const existing = [...hotelCity.options].find(option => option.value.toLowerCase() === city.toLowerCase());
+    if (existing) hotelCity.value = existing.value;
+    else if (placeCities.some(([name, country]) => country === 'Pakistan' && name.toLowerCase() === city.toLowerCase())) {
+      const option = document.createElement('option');
+      option.value = city;
+      option.textContent = city;
+      hotelCity.add(option);
+      hotelCity.value = city;
+    } else hotelCity.value = 'Other city in Pakistan';
+    markPrefilled(hotelCity);
+  }
+  const refreshQuoteOrigin = setupPlaceSearch(departureInput, document.querySelector('#quote-origin-options'), true, () => service.value);
+  const refreshQuoteDestination = setupPlaceSearch(destination, document.querySelector('#quote-destination-options'), false, () => service.value);
+  service.addEventListener('change', () => { refreshQuoteOrigin(); refreshQuoteDestination(); });
 
   prepareFormNavigation(form, status);
 })();

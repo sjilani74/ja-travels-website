@@ -1,5 +1,5 @@
 /* JA Travel Inc. offline support. Change VERSION when releasing updated offline files. */
-const VERSION = 'v6-web3forms';
+const VERSION = 'v7-city-autofill';
 const ROOT = new URL('./', self.location.href);
 const PREFIX = 'ja-travel-pwa-' + encodeURIComponent(ROOT.pathname) + '-';
 const CACHE = PREFIX + VERSION;
@@ -22,7 +22,7 @@ const pagePaths = new Set(PAGES.map(file => new URL(file, ROOT).pathname));
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    await cache.addAll(shellURLs);
+    await cache.addAll(shellURLs.map(url => new Request(url, {cache: 'reload'})));
     await self.skipWaiting();
   })());
 });

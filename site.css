@@ -248,3 +248,6 @@ main[tabindex="-1"]:focus{outline:none}
 .feedback-page-heading p{margin:0;color:#5f6f80}
 .feedback-page-content .review-form{box-shadow:0 8px 24px rgba(11,29,49,.07)}
 @media(max-width:680px){.testimonial-section{margin-bottom:48px}.testimonial-heading{align-items:flex-start;flex-direction:column;gap:10px}.testimonial-card{min-height:0;padding:20px;border-radius:17px}.testimonial-avatar{width:42px;height:42px;border-radius:11px}.testimonial-stars{font-size:14px}.testimonial-card blockquote{font-size:15px}.feedback-page-content{padding-block:42px 60px}}
+
+/* Position city suggestions within inquiry form fields on touch devices. */
+.form-grid label.has-suggestions{position:relative}

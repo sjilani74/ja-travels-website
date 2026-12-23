@@ -1,5 +1,5 @@
 /* JA Travel Inc. offline support. Change VERSION when releasing updated offline files. */
-const VERSION = 'v7-city-autofill';
+const VERSION = 'v8-karachi-office-address';
 const ROOT = new URL('./', self.location.href);
 const PREFIX = 'ja-travel-pwa-' + encodeURIComponent(ROOT.pathname) + '-';
 const CACHE = PREFIX + VERSION;
